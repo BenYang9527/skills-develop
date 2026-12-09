@@ -52,7 +52,7 @@
 
 **发现阻塞后**
 
-需求问题定位到产品 **02-delivery-requirements.md**，AC 问题定位到 **03-acceptance-criteria.md** 的条目或 **acceptance.feature** 的场景。
+需求问题定位到产品 **02-delivery-requirements.md**，AC 问题定位到 **03-acceptance-criteria.md** 的条目；旧任务按原有链接定位其场景文件。
 
 **开始实现后才发现需求或 AC 问题，也按该方式处理。** 记录问题源于既有证据遗漏、新获得事实还是外部变化，不一律认定为前置漏检。
 

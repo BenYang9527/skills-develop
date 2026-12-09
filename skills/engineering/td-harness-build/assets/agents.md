@@ -161,8 +161,7 @@ flowchart TB
 │   ├── 00-overview.md             # 来源与确认；任务拆分、AC 归属、依赖及任务链接
 │   ├── 01-discussion.md           # 本次讨论依据与未决问题
 │   ├── 02-delivery-requirements.md # 本次需求、Stories与方案
-│   ├── 03-acceptance-criteria.md  # AC与Story关联、场景入口
-│   └── acceptance.feature        # Gherkin 验收场景
+│   └── 03-acceptance-criteria.md  # AC 与 Story、完整验收场景及结果
 └── development/
     ├── task-01_创建导出任务/
     │   ├── 00-overview.md         # 当前步骤、进度与决策
@@ -206,7 +205,7 @@ Submit 已预登记完成时，按 **06-submit.md §4** 核对实际 Git／平�
 | Owner 或 Reviewer 查本 Task     | `00-overview.md`、当前阶段记录、相关规则与必要依据 |
 | Owner 查同一交付的其他 Task       | 仅读对方的 `00-overview.md` 和 `05-review.md`，核对依赖或完整 AC 的证据 |
 | 主 Agent 协调多个 Task            | 产品 `00-overview.md` §4 和相关产品资料。各 Task 的记录限 `00-overview.md` 和 `05-review.md` |
-| 查当前交付的产品资料              | 核对安排与启动授权时读 Overview §4。讨论时读 Overview、Discussion。正式文档生成后读交付需求、AC 与 acceptance.feature，按具体问题补读 Discussion |
+| 查当前交付的产品资料              | 核对安排与启动授权时读 Overview §4。讨论时读 Overview、Discussion。正式文档生成后读交付需求和 AC；旧任务按原链接读取已有场景文件，按具体问题补读 Discussion |
 | 其他交付                          | 不读任务正文，不沿链接跨入 |
 | 项目公共文档                      | 按 Index 和当前问题读取 |
 
@@ -227,13 +226,25 @@ Submit 已预登记完成时，按 **06-submit.md §4** 核对实际 Git／平�
 
 以下命令适用于 **Bash／Zsh**。其他 Shell 使用等价操作，保持完整复制、目标已存在则恢复且不覆盖。
 
-在项目根目录执行，替换目标路径；产品任务改用 **.harness/templates/product/**：
+在项目根目录执行，替换目标路径。开发任务：
 
 ```bash
 template_dir='.harness/templates/development'
 task_dir='.harness/plans/YYYY-MM-DD_<title>/development/<task>'
 mkdir -p "$(dirname "$task_dir")"
 test ! -e "$task_dir" && test ! -L "$task_dir" && cp -R "$template_dir" "$task_dir"
+```
+
+产品任务：保留模板目录中可能存在的旧场景文件原件，但不复制到新任务；旧任务中的原文件继续保留。
+
+```bash
+template_dir='.harness/templates/product'
+task_dir='.harness/plans/YYYY-MM-DD_<title>/product'
+mkdir -p "$(dirname "$task_dir")"
+if test ! -e "$task_dir" && test ! -L "$task_dir"; then
+  mkdir "$task_dir" && cp -R "$template_dir"/. "$task_dir"/ &&
+    rm -f "$task_dir/acceptance.feature"
+fi
 ```
 
 技术正文放在外部时，仍在 **04-docs.md** 记录目标、改动与一致性核对。

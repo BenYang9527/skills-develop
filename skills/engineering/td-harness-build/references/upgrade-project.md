@@ -33,7 +33,7 @@
 | 本轮工作与记录 | **.harness/plans/** |
 | 可复制模板 | **.harness/templates/** |
 
-新产品模板包含 **00-overview.md、01-discussion.md、02-delivery-requirements.md、03-acceptance-criteria.md、acceptance.feature**。新生成不创建 product-state；已有内容先确定归属，再按授权融合。
+新产品模板包含 **00-overview.md、01-discussion.md、02-delivery-requirements.md、03-acceptance-criteria.md**；完整验收场景写在 AC 表格。新生成不创建 product-state；已有内容先确定归属，再按授权融合。
 
 ### 3.2 迁移步骤
 
@@ -54,6 +54,8 @@
 检测范围包括旧产品模板 **.harness/templates/product/** 下的 **01-requirements.md、02-acceptance-criteria.md**，以及 **.harness/docs/product-state/**。
 
 **生成限制**：脚本会刷新同名模板和标准 Workflow。稳定性检查在尚未融合定制的隔离目录完成；融合后不再用脚本覆盖候选或原目标。
+
+旧项目模板里的 `acceptance.feature` 若仍存在，脚本提示并保留原件，不静默删除定制内容。新产品任务按 AGENTS 的产品复制命令跳过该文件；历史任务仍按原有入口读取其场景，不迁移或重写。
 
 例如，自有 **00-overview.md** 的确认规则须从原件合入候选，再审阅差异；不能先覆盖原件再找回定制内容。
 

@@ -153,6 +153,11 @@ for kind in product development; do
   done < <(find "$skill/assets/workflows/$kind" -type f ! -name '.DS_Store' -print0)
 done
 
+legacy_feature="$target/.harness/templates/product/acceptance.feature"
+if [[ -e "$legacy_feature" || -L "$legacy_feature" ]]; then
+  printf '%s\n' '[KEEP] 旧 acceptance.feature 模板原件保留；同步新 Workflow 后，新产品任务复制时跳过。'
+fi
+
 # The standard Workflow is owned by the Skill; project chapters remain intact.
 workflow_bounds() {
   awk '

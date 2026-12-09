@@ -1,6 +1,8 @@
 """Exercise the real builder in disposable project directories."""
 
 from pathlib import Path
+import re
+import shutil
 import subprocess
 import tempfile
 import unittest
@@ -49,12 +51,70 @@ class BuildHarnessTests(unittest.TestCase):
         folder = self.project / ".harness/templates/product"
         self.assertEqual({path.name for path in folder.iterdir()}, {
             "00-overview.md", "01-discussion.md", "02-delivery-requirements.md",
-            "03-acceptance-criteria.md", "acceptance.feature",
+            "03-acceptance-criteria.md",
         })
         self.assertFalse((self.project / ".harness/docs/product-state").exists())
         for name in ("01-prd.md", "02-backlog.md", "03-discussion-pool.md"):
             self.assertTrue((self.project / ".harness/product" / name).is_file())
         self.assertFalse((self.project / ".harness/product/tmp-disscussion.md").exists())
+
+    def test_new_ac_table_contains_scenario_and_expected_result(self):
+        self.build()
+        ac = (self.project / ".harness/templates/product/03-acceptance-criteria.md").read_text()
+        for field in ("对应需求", "场景前提与操作", "预期结果", "来源"):
+            self.assertIn(field, ac)
+        example = next(line for line in ac.splitlines() if line.startswith("| AC-001"))
+        self.assertEqual(len([cell for cell in example.split("|")[1:-1] if cell.strip()]), 5)
+        self.assertNotIn("acceptance.feature", ac)
+
+    def test_legacy_feature_stays_but_new_product_task_skips_it(self):
+        self.entry.write_text("# Existing project\n## 二、Workflow\nOld workflow\n"
+                              "## 三、Rules\nPreserve project rules\n")
+        legacy_template = self.project / ".harness/templates/product/acceptance.feature"
+        legacy_template.parent.mkdir(parents=True)
+        legacy_template.write_bytes(b"Customized legacy feature\n")
+        legacy_task = self.project / ".harness/plans/old/product/acceptance.feature"
+        legacy_task.parent.mkdir(parents=True)
+        legacy_task.write_bytes(b"Existing approved scenario\n")
+        output = self.build()
+        self.assertIn("[KEEP] 旧 acceptance.feature 模板原件保留", output)
+        self.assertIn("Preserve project rules", self.entry.read_text())
+        self.assertEqual(legacy_template.read_bytes(), b"Customized legacy feature\n")
+        self.assertEqual(legacy_task.read_bytes(), b"Existing approved scenario\n")
+
+        template = self.project / ".harness/templates/product"
+        (template / ".custom-note").write_text("Keep custom template content\n")
+        match = re.search(r"```bash\n(template_dir='\.harness/templates/product'\n.*?)\n```",
+                          self.entry.read_text(), re.S)
+        self.assertIsNotNone(match, "The product task copy command is missing")
+        for shell in (name for name in ("bash", "zsh") if shutil.which(name)):
+            with self.subTest(shell=shell):
+                task_path = f".harness/plans/new-{shell}/product"
+                script = match.group(1).replace(
+                    ".harness/plans/YYYY-MM-DD_<title>/product", task_path)
+                result = subprocess.run([shell, "-e", "-c", script], cwd=self.project,
+                                        capture_output=True, text=True, check=False)
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                new_task = self.project / task_path
+                self.assertFalse((new_task / "acceptance.feature").exists())
+                self.assertTrue((new_task / "03-acceptance-criteria.md").is_file())
+                self.assertEqual((new_task / ".custom-note").read_text(),
+                                 "Keep custom template content\n")
+                self.assertEqual(legacy_template.read_bytes(), b"Customized legacy feature\n")
+                self.assertEqual(legacy_task.read_bytes(), b"Existing approved scenario\n")
+
+                # A resumed task is never overwritten by a second copy.
+                (new_task / "00-overview.md").write_text("In progress\n")
+                subprocess.run([shell, "-e", "-c", script], cwd=self.project, check=True)
+                self.assertEqual((new_task / "00-overview.md").read_text(), "In progress\n")
+
+    def test_generated_prototype_guidance_describes_temporary_lifecycle(self):
+        self.build()
+        guidance = (self.project / ".harness/docs/clarify.md").read_text()
+        self.assertIn("不纳入 Git", guidance)
+        self.assertIn("整轮交付验收通过", guidance)
+        self.assertIn("未验收", guidance)
+        self.assertNotIn("交付结束后原型保留在原目录", guidance)
 
     def test_development_has_one_acceptance_record_and_contiguous_numbers(self):
         self.build()
