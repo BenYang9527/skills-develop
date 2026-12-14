@@ -1,0 +1,6 @@
+interface:
+  display_name: "界面视觉设计"
+  short_description: "从真实产品任务出发，选定视觉方向、比较可点方案并交接验收"
+  default_prompt: "用 $td-visual-design 带我为这次产品需求确定视觉方向。"
+policy:
+  allow_implicit_invocation: false
