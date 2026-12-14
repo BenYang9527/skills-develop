@@ -3,15 +3,14 @@ version: "2"
 # 配置说明：https://golangci-lint.run/docs/configuration/file/
 linters:
   settings:
+    # 这两项由单独的 --enable-only 命令报告，接入方式见 references/language-profiles/go.md。
     gocyclo:
-      min-complexity: 10  # 本配置允许圈复杂度 ≤10；门槛及项目覆盖值见 verification.md
+      min-complexity: 10
     gocognit:
-      min-complexity: 15  # gocognit 报告 >15，允许 ≤15；项目可明确覆盖
+      min-complexity: 15
     revive:
       confidence: 0
       rules:
-        - name: max-control-nesting
-          arguments: [4]
         - name: var-declaration
         - name: dot-imports
         - name: blank-imports
@@ -40,8 +39,6 @@ linters:
       - comments
       - std-error-handling
   enable:
-    - gocyclo
-    - gocognit
     - staticcheck
     - revive
     - govet

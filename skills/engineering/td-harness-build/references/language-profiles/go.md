@@ -7,9 +7,11 @@
 | 检查 | 选择 | 采用理由 / 限制 |
 |---|---|---|
 | UT / 覆盖 | 项目现有 `go test` 入口 | 标准工具；复用同次成功 UT 的覆盖数据 |
-| 圈 / 认知复杂度、嵌套 | golangci-lint 的 gocyclo / gocognit / revive | 共用已有 lint；配置样例见 [资产](../../assets/.golangci.yml)，合并而不覆盖项目配置 |
-| CRAP | [padiazg/go-crap](https://github.com/padiazg/go-crap) v0.5.1 | 支持已有覆盖 profile；已测边界。构建工具需要 Go 1.26.2，不能因此修改项目 go.mod |
-| 变异 | [gremlins](https://github.com/go-gremlins/gremlins) v0.6.0 | 支持范围及逐项状态；默认退出成功不等于所有变异已被发现 |
+| 圈 / 认知复杂度 | golangci-lint 2.12.2 的 gocyclo / gocognit | 共用 [lint 配置](../../assets/.golangci.yml)，单独输出审阅项，保留同一行上的多项告警 |
+| 嵌套深度 | Go 标准库 `go/ast` | revive 1.15.0 和 1.17.1 的 max-control-nesting 漏报五层 `for range`，同级 `else if` 也会误报。保留其他 revive 规则 |
+| CRAP | [padiazg/go-crap](https://github.com/padiazg/go-crap) v0.5.1 | 复用 UT 覆盖文件，实测圈复杂度与 gocyclo 一致。按覆盖块计，可能与 Go 语句覆盖率不同。构建工具需要 Go 1.26.2，不修改项目 go.mod |
+| NPath | [Go 脚本与测试](../../assets/npath/go/) | 用 x/tools/go/cfg 构建控制流图，补计短路求值。每个 case 值独立判断 |
+| 调用深度 | go/packages + go/types | 解析跨包调用和方法接收者，按[共享接入](../setup-checks.md#npath-与调用深度)复验 |
 | 重复检测 | [jscpd共享接入](../setup-checks.md#4-重复代码检测jscpd) | 版本、范围与验证只维护在共享指导；已有有效工具继续沿用 |
 | 架构依赖 | 项目 depguard 规则 + Go 编译 | 只检查项目明确的禁止依赖与循环；函数语义归属仍需独立 Review |
 
@@ -63,33 +65,35 @@ Go 并发代码须执行适用范围的 **go test -race**；平台或工具不�
 
 ## 命令落点
 
+**NPath**　把 Go 目录作为独立工具模块。示例用 Go 1.24 和 x/tools v0.41.0，不修改业务 go.mod。在工具目录执行 `go test ./...` 和 `go build -o npath .`，再从项目根运行 `<工具目录>/npath <源码文件…>`。按源码语法处理直接 panic，不推断其他调用是否返回。
+
 以下尖括号是待填写参数，不是可直接执行的命令。落到项目文档时换成真实目录、文件和配置，验证一次后作为固定入口；每次任务只改变范围。
 
 测试规范维护：
 
 ```text
 <项目 UT 命令，生成本次 coverage.out>
-go-crap scan --coverage-profile <coverage.out> --format json <源码范围>
-gremlins --config <项目配置> unleash --workers 1 --output <临时结果文件> <包范围>
+go-crap scan --coverage-profile <coverage.out> --threshold 10 --format json <源码范围>
 ```
 
 编码规范维护：
 
 ```text
-<项目 golangci-lint 固定入口>
+golangci-lint run ./...
+golangci-lint run --enable-only gocyclo,gocognit --uniq-by-line=false --max-same-issues 0 --max-issues-per-linter 0 --show-stats=false --output.json.path stdout ./...
 dupl -t 150 -plumbing -files < <显式源码文件清单>
 ```
 
-以上dupl命令仅供已有 **mibk/dupl v1.1.0** 项目沿用；新接入默认见共享jscpd指导，不额外安装两套。`150` 是重复候选的检测起点，不是函数行数或零重复门槛。重复扫描的输入先排除生成代码；读取两端位置和语义，不自动抽象。
+样例配置把复杂度留给第二条命令。接入脚本仅将退出码 1 且 JSON 中有诊断且全部为 gocyclo 或 gocognit 的情况转为审阅报告。类型错误、工具故障和报告缺失仍失败。用 16 个平行 if 验证同一函数的圈复杂度 17 和认知复杂度 16 都会报告。
+
+嵌套检查与调用深度共用语法树。按函数或闭包独立计算，`if`、`for`、`range`、`switch`、类型开关和 `select` 进入控制体加一层，`else if` 同级，普通块和 `case` 不加层。验证 4／5 层循环、混合控制流、同级条件和闭包。
+
+以上 dupl 命令仅供已有 **mibk/dupl v1.1.0** 项目沿用；新接入默认见共享jscpd指导，不额外安装两套。`150` 是重复候选的检测起点，不是函数行数或零重复门槛。重复扫描的输入先排除生成代码；读取两端位置和语义，不自动抽象。
 
 ## 结果核对
 
-可靠支持时用工具筛选变化函数；否则在相关模块全量计算，AI 对照 git diff，独立 Reviewer 核对新增和修改函数。不要默认使用 gremlins 的 Git 增量筛选：实测存在新文件及子模块漏检。
+go-crap 默认阈值为 30，须显式传入项目值。核对逐函数分数和超标摘要，超标只触发审阅，不加 `--fail-above`。
 
 UT 必须独立成功，覆盖文件必须与当前源码和范围匹配。go-crap 的成功退出或低分不能证明 UT 已成功，也不能证明覆盖输入有效。计算范围排除生成代码和测试代码，测试质量另行审查。
-
-gremlins 读取逐项存活、未覆盖、超时和执行错误，不只看退出码或百分比。工具原生临时结果只供核验；关键位置、状态及复验写回 Review，不新建报告文档。
-
-若复验因工具的自动时间预算过短而超时，先核对测试本身和启动耗时，再调整固定入口的 `--timeout-coefficient`。本次小函数试跑用 `20` 后复验成功；这只是已验证的起点，不是全项目统一值。超时不能算测试发现了错误。
 
 depguard 的文件范围要同时覆盖目录直接文件和子目录。禁止包规则区分包本身、子包及相似名字；按本项目分层制定，不把某个项目的 helper/logic 名称强加到所有项目。

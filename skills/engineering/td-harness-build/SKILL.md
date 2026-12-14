@@ -107,5 +107,6 @@ description: 为 AI Coding 项目初始化、迁移或升级协作规则、项�
 - `assets/agents.md` 生成项目入口；`assets/project/` 复制到 `.harness/`，包含澄清与 TDD 方法。
 - `assets/workflows/development/`、`assets/workflows/product/` 分别复制到 `.harness/templates/development/`、`.harness/templates/product/`。
 - `assets/.golangci.yml` 是可选 Go 检查配置，接入前核对项目现有规则。
+- [assets/npath/](assets/npath/) 提供 TypeScript、Go、Python 的路径计数脚本与回归样例，按[检查命令接入](references/setup-checks.md#npath-与调用深度)选用。
 - `scripts/configure_agents.py` 按已确认参数生成原生 Agent 配置；模板在 `assets/native-agents/`，实际调用另行核验。
 - `scripts/build_harness.sh` 准备骨架并更新标准 Workflow 与模板；`scripts/setup_hooks.sh` 安装 hooks。`pre_commit_check.sh`、`pre_push_check.sh`、`commit_msg_check.sh` 分别检查提交前质量、推送前质量和提交消息。
