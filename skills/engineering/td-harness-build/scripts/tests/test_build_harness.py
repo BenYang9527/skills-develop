@@ -57,6 +57,13 @@ class BuildHarnessTests(unittest.TestCase):
             for path in root.rglob("*")
         }
 
+    def test_workflow_links_resolve_in_generated_project(self):
+        self.build()
+        workflow = chapters(self.entry.read_bytes())[1].decode()
+        for path in re.findall(r"\]\((\.harness/[^)#]+)", workflow):
+            with self.subTest(path=path):
+                self.assertTrue((self.project / path).is_file())
+
     def test_fresh_product_layout_has_only_current_forms(self):
         self.build()
         folder = self.project / ".harness/templates/product"
