@@ -8,7 +8,7 @@
 
 当前契约与实现入口见 **[接口契约索引](index.md)**；字段含义、单位、约束和默认值由契约维护，不复制字段表。调用方式仍不清楚时，在已有契约注释或接口索引中补充示例、跨接口流程说明。
 
-字段或接口语义变化时，追加 **[变更历史](change-history.md)**。代码生成入口见 **[local-dev.md](../devops/local-dev.md)**；框架分层与依赖注入见 **[coding-style.md](../coding-style.md)**。
+字段或接口语义变化时，核对调用方兼容性，补齐受影响的测试。代码生成入口见 **[local-dev.md](../devops/local-dev.md)**；框架分层与依赖注入见 **[coding-style.md](../coding-style.md)**。
 
 ## 2. 命名与字段
 

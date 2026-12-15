@@ -34,7 +34,7 @@ description: 为 AI Coding 项目初始化、迁移或升级协作规则、项�
 2. 按 [upgrade-project.md](references/upgrade-project.md) 判断文件归属和修改边界。需要确认的迁移整批列出；获准后连续执行，出现新的越界操作才停止。
 3. 按 [独立初始化派发](references/init-agents.md) 先派只读 Agent，核对 API 和持久化能力。探测失败时先解决缺口，不把未知写成默认值。
 
-   已有项目先备份原入口和定制模板，再在隔离目录运行 **scripts/build_harness.sh**，生成骨架、模板和标准 Workflow。入口中的项目独有规则按升级约定保留到 **Rules**，构建脚本不会替你判断如何合并这些内容。
+   已有项目先备份原入口和定制模板，再在隔离目录运行 **scripts/build_harness.sh**，生成骨架、模板和标准 Workflow。脚本会检查澄清依赖 `grill-with-docs` 及其调用的 `grilling`、`domain-modeling`。缺项先从 `mattpocock/skills` 补齐，并确认目标 Agent 能调用。项目特有授权按升级约定保留到 **Rules**。
 
    遇到 **[CONFIRM]** 迁移提示时，先取得批准，再加 **--accept-migrations** 重跑。
 

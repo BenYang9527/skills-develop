@@ -1,11 +1,13 @@
 """Exercise the real builder in disposable project directories."""
 
 from pathlib import Path
+import os
 import re
 import shutil
 import subprocess
 import tempfile
 import unittest
+from unittest.mock import patch
 
 
 SKILL = Path(__file__).resolve().parents[2]
@@ -23,6 +25,15 @@ class BuildHarnessTests(unittest.TestCase):
         self.directory = tempfile.TemporaryDirectory(prefix="harness-builder-")
         self.addCleanup(self.directory.cleanup)
         self.project = Path(self.directory.name)
+        home = tempfile.TemporaryDirectory(prefix="harness-home-")
+        self.addCleanup(home.cleanup)
+        env = patch.dict(os.environ, HOME=home.name)
+        env.start()
+        self.addCleanup(env.stop)
+        for name in ("grill-with-docs", "grilling", "domain-modeling"):
+            path = Path(home.name) / ".agents/skills" / name
+            path.mkdir(parents=True)
+            (path / "SKILL.md").write_text(f"---\nname: {name}\n---\nInstructions\n")
         self.entry = self.project / "AGENTS.md"
 
     def build(self, *options, project=None):
@@ -67,8 +78,21 @@ class BuildHarnessTests(unittest.TestCase):
         self.assertEqual(len([cell for cell in example.split("|")[1:-1] if cell.strip()]), 5)
         self.assertNotIn("acceptance.feature", ac)
 
+    def test_contract_index_does_not_require_a_separate_change_log(self):
+        self.build("--has-api=true")
+        folder = self.project / ".harness/docs/contracts"
+        history = folder / "change-history.md"
+        self.assertFalse(history.exists())
+        for path in (self.entry, folder / "index.md", folder / "api-standards.md",
+                     self.project / ".harness/templates/development/04-docs.md"):
+            self.assertNotIn("change-history.md", path.read_text())
+
+        history.write_text("Local project decisions\n")
+        self.build("--has-api=true")
+        self.assertEqual(history.read_text(), "Local project decisions\n")
+
     def test_legacy_feature_stays_but_new_product_task_skips_it(self):
-        self.entry.write_text("# Existing project\n## 二、Workflow\nOld workflow\n"
+        self.entry.write_text("# Existing project\n## 二、Workflow\n### 2.1 进入流程\n"
                               "## 三、Rules\nPreserve project rules\n")
         legacy_template = self.project / ".harness/templates/product/acceptance.feature"
         legacy_template.parent.mkdir(parents=True)
@@ -375,7 +399,7 @@ class BuildHarnessTests(unittest.TestCase):
     def test_refresh_restores_workflow_and_preserves_project_rules(self):
         prefix = "# 自有项目\n\n## 一、Index\n\n自有入口\n\n".encode()
         suffix = "## 三、项目规则\n\n禁止更改我的约束。".encode()
-        self.entry.write_bytes(prefix + "## 二、Workflow\n\nPlan -> Code\n\n".encode() + suffix)
+        self.entry.write_bytes(prefix + "## 二、Workflow\n\n### 2.3 开发工作流\n\n".encode() + suffix)
         self.entry.chmod(0o640)
         output = self.build()
         expected = prefix + chapters(TEMPLATE)[1] + suffix
@@ -385,10 +409,10 @@ class BuildHarnessTests(unittest.TestCase):
         self.build()
         self.assertEqual(self.entry.read_bytes(), expected)
 
-    def test_final_rerun_repairs_summary_written_after_initial_build(self):
+    def test_final_rerun_completes_partial_workflow_after_initial_build(self):
         self.build()
         prefix, _, suffix = chapters(self.entry.read_bytes())
-        self.entry.write_bytes(prefix + "## 二、Workflow\n\nShort summary\n\n".encode() + suffix)
+        self.entry.write_bytes(prefix + "## 二、Workflow\n\n### 2.6 用户确认\n\n".encode() + suffix)
         task = self.project / ".harness/plans/current/development/task/02-plan.md"
         task.parent.mkdir(parents=True)
         task.write_text("Existing plan: leave unchanged.\n")

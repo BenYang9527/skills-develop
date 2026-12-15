@@ -38,50 +38,7 @@
 
 角色定义见 [Agent 分工 §1](.harness/agent-roles.md#1-分工)；开发阶段及产物见 §2.3.1，用户确认与连续执行条件见 §2.6。
 
-```mermaid
-flowchart TB
-    START["想法或已有需求"] -->|选入本轮| P1
-
-    subgraph PRODUCT[本次产品任务]
-        P1["01 Clarify<br/>理解目标，逐步明确范围"]
-        P2["02 Design<br/>比较方案，提出交付建议"]
-        P3["03 Confirm<br/>用户确认需求与 AC"]
-        P1 --> P2 --> P3
-    end
-
-    P3 -.->|本轮暂缓的讨论| POOL["Discussion Pool<br/>Backlog 登记并链接"]
-    POOL -.->|后续选中| NEXT["后续轮次 Discussion"]
-
-    P3 -->|仅做产品| PRODUCT_DONE["产品文档已确认"]
-    P3 -->|继续开发| READY["确认整体方案<br/>授权启动指定 Task"]
-    READY -->|已授权且依赖就绪| D1
-
-    subgraph DEVELOPMENT[开发阶段 · 每个 Task]
-        D1["01 Clarify<br/>各 Owner 核验自己的 Task"]
-        D2["02 Plan<br/>细化当前任务方案与检查"]
-        D3["03 Implement<br/>实现与自检"]
-        D5["04 Docs<br/>更新文档"]
-        D6["05 Review<br/>独立验收，核对授权"]
-        D7["06 Submit<br/>执行获准提交操作"]
-        D1 -->|核验通过| D2
-        D2 -->|范围内且计划就绪| D3
-        D3 --> D5 --> D6
-        D6 -->|条件满足| D7
-    end
-
-    D1 -->|有硬阻塞| FIX["受影响的 Task 等待<br/>需用户决定时由主 Agent 汇总提问"]
-    FIX -->|条件恢复或决定已确认| D1
-    D7 --> DONE["报告实际交付结果"]
-
-    classDef confirm fill:#fff4df,stroke:#b7791f,color:#332400;
-    classDef stop fill:#fff0f0,stroke:#c05656,color:#512020;
-    classDef result fill:#edf8f1,stroke:#42845a,color:#183f25;
-    class P3,READY confirm;
-    class FIX stop;
-    class PRODUCT_DONE,DONE result;
-```
-
-图中实线表示阶段推进，虚线表示暂缓内容的去向；资料存放见 §2.2.2，失败处理见 §2.3.4。
+参见[流程图](.harness/docs/workflow.md#流程图)。
 
 ### 2.2 产品工作流
 
@@ -120,7 +77,7 @@ flowchart TB
 | 01  | **Clarify（澄清）**    | `01-clarify.md`   | 核验需求与 AC 是否明确、可实现、可验证；确认任务范围和必要拆分                                                                                                                                                                     |
 | 02  | **Plan（计划）**       | `02-plan.md`      | 逐文件列改动、影响和契约；设计验收测试（Acceptance Test，AT）及其他检查，写明通过标准与回退；核对本 Task 启动授权，范围内计划就绪后实现                                                                                            |
 | 03  | **Implement（实现）**  | `03-implement.md` | 按计划逐行为红绿循环，持续执行低成本检查                                                                                                                                                                                           |
-| 04  | **Docs（文档更新）**   | `04-docs.md`      | 更新受影响的长期事实和契约历史；无变化说明不涉及                                                                                                                                                                                   |
+| 04  | **Docs（文档更新）**   | `04-docs.md`      | 更新受影响的长期文档，无变化说明不涉及                                                                                                                                                                                   |
 | 05  | **Review（独立验收）** | `05-review.md`    | 同一记录包含实际验证、审查发现与复验结论；检查方法见 [verification.md](.harness/docs/verification.md)，审查方法见 [code-review.md](.harness/docs/code-review.md)，执行分工见 [Agent 分工 §2](.harness/agent-roles.md#2-派发与返工) |
 | 06  | **Submit（提交）**     | `06-submit.md`    | 按授权执行 commit、push 或 PR；合并和发布另行授权。提交策略、预登记与冻结见本阶段文件，报告实际结果                                                                                                                                |
 
@@ -205,11 +162,11 @@ Submit 已预登记完成时，按 **06-submit.md §4** 核对实际 Git／平�
 | Owner 或 Reviewer 查本 Task     | `00-overview.md`、当前阶段记录、相关规则与必要依据 |
 | Owner 查同一交付的其他 Task       | 仅读对方的 `00-overview.md` 和 `05-review.md`，核对依赖或完整 AC 的证据 |
 | 主 Agent 协调多个 Task            | 产品 `00-overview.md` §4 和相关产品资料。各 Task 的记录限 `00-overview.md` 和 `05-review.md` |
-| 查当前交付的产品资料              | 核对安排与启动授权时读 Overview §4。讨论时读 Overview、Discussion。正式文档生成后读交付需求和 AC；旧任务按原链接读取已有场景文件，按具体问题补读 Discussion |
+| 查当前交付的产品资料              | 核对安排与启动授权时读 Overview §4。讨论时读 Overview、Discussion。正式文档生成后读交付需求和 AC，按需补读 Discussion |
 | 其他交付                          | 不读任务正文，不沿链接跨入 |
 | 项目公共文档                      | 按 Index 和当前问题读取 |
 
-**旧任务**保留原文件名与阶段记录，不套用新编号。**临时工作块分支**按原 Task 的分支／worktree 映射恢复，不新建 Task；无法定位时先核对原任务入口。
+恢复时沿用原文件名和阶段记录。**临时工作块分支**按原 Task 的分支／worktree 映射恢复，不新建 Task；无法定位时先核对原任务入口。
 
 #### 2.5.3 模板保护
 
@@ -235,7 +192,7 @@ mkdir -p "$(dirname "$task_dir")"
 test ! -e "$task_dir" && test ! -L "$task_dir" && cp -R "$template_dir" "$task_dir"
 ```
 
-产品任务：保留模板目录中可能存在的旧场景文件原件，但不复制到新任务；旧任务中的原文件继续保留。
+创建产品任务时执行以下命令。
 
 ```bash
 template_dir='.harness/templates/product'
@@ -271,10 +228,7 @@ fi
 | 必要验证无法完成，或独立核验有实质争议 | 缺口、依据和处理方案；是否需用户确认按 verification.md §3.3 核对            |
 | 降低门槛或接受风险例外                 | 原因与风险                                                                  |
 
-**放手提示**：本批准备继续的 Task 已通过开发 Clarify、当前需要用户决定的事项已处理、执行终点已授权时，主动说明接下来做什么、何时再需要用户，并告知可以先去睡，或者去买杯 Cofee。有暂缓的 Task 时，说清哪些 Task 会继续。
-
-- **单 Task**：「这个 Task 开工前需要你确认的问题都定了。你可以先去睡，或者去买杯 Cofee。我会继续做到〈约定的执行终点〉，届时通知你。」
-- **多 Task**：「这批 Task 开工前需要你确认的问题都定了。你可以先去睡，或者去买杯 Cofee。我会继续协调各条线，到达约定的执行终点后统一通知你。」
+**放手提示**：开发核验通过、执行终点已授权且没有待决问题时，告诉用户可以先去睡或买杯咖啡。说清哪些任务继续、做到哪里、何时需要用户参与，并列出暂缓的任务。
 
 ---
 

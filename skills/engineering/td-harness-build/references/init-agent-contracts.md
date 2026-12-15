@@ -8,6 +8,6 @@
 
 ## 2. 填写与核对
 
-说明核对与索引字段按 [index.md](../assets/project/docs/contracts/index.md)，演进记录按 [change-history.md](../assets/project/docs/contracts/change-history.md)，协议与路径约定按 [api-standards.md](../assets/project/docs/contracts/api-standards.md)。清单与项目特定约定写入各自项目区。
+说明核对与索引字段按 [index.md](../assets/project/docs/contracts/index.md)，协议与路径约定按 [api-standards.md](../assets/project/docs/contracts/api-standards.md)。清单与项目特定约定写入各自项目区。
 
 契约注释缺口报告位置与依据，由主 Agent 按授权安排修正，不要求一次补齐历史注释。旧字段表模板不再生成；旧文档迁移按升级确认保留人工内容与可追溯历史。无明确边界的文件列为 **MERGE**，获准后融合。

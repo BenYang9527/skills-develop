@@ -16,6 +16,11 @@ class GenerationSafetyTests(unittest.TestCase):
         self.env = {key: value for key, value in os.environ.items()
                     if not key.startswith("GIT_")}
         self.env.update(HOME=str(self.base), GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_GLOBAL=os.devnull)
+        self.skills = self.base / ".agents/skills"
+        for name in ("grill-with-docs", "grilling", "domain-modeling"):
+            path = self.skills / name
+            path.mkdir(parents=True)
+            (path / "SKILL.md").write_text(f"---\nname: {name}\n---\nInstructions\n")
         self.repo = self.base / "original"
         self.repo.mkdir()
         self.run_command("git", "init", "-q", str(self.repo))
@@ -30,6 +35,54 @@ class GenerationSafetyTests(unittest.TestCase):
             path.read_bytes() if path.is_file() else None,
         ) for path in root.rglob("*")
             if exclude is None or not path.is_relative_to(exclude)}
+
+    def test_clarification_dependencies_checked_before_writing(self):
+        for name in ("grill-with-docs", "grilling", "domain-modeling"):
+            with self.subTest(name=name):
+                entry = self.skills / name / "SKILL.md"
+                entry.rename(entry.with_suffix(".saved"))
+                before = self.snapshot(self.repo)
+                result = subprocess.run(["bash", str(SCRIPTS / "build_harness.sh"), str(self.repo)],
+                                        env=self.env, capture_output=True, text=True)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn(name, result.stderr)
+                self.assertEqual(before, self.snapshot(self.repo))
+                entry.with_suffix(".saved").rename(entry)
+        (self.repo / ".agents").mkdir()
+        self.skills.rename(self.repo / ".agents/skills")
+        self.run_command("bash", str(SCRIPTS / "build_harness.sh"), str(self.repo))
+
+    def test_upgrade_stops_before_erasing_project_approvals(self):
+        command = ["bash", str(SCRIPTS / "build_harness.sh"), str(self.repo)]
+        self.run_command(*command)
+        entry = self.repo / "AGENTS.md"
+        canonical = entry.read_text()
+        plan = self.repo / ".harness/plans/active/00-overview.md"
+        plan.parent.mkdir(parents=True)
+        plan.write_text("still active")
+        for rule in ("提测与正式发布分别获准。", "从 dev 创建任务分支。", "上线前两位负责人签字。"):
+            with self.subTest(rule=rule):
+                entry.write_text(canonical.replace("### 2.6 用户确认", "### 2.6 用户确认\n" + rule))
+                before = self.snapshot(self.repo)
+                result = subprocess.run(command, env=self.env, capture_output=True, text=True)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn(rule, result.stdout + result.stderr)
+                self.assertEqual(before, self.snapshot(self.repo))
+        # A project may put an approval anywhere, without any expected keyword.
+        rule = "只有用户明确同意后才能提交代码。"
+        heading = "#### 2.5.3 模板保护"
+        self.assertIn(heading, canonical)
+        entry.write_text(canonical.replace(heading, heading + "\n- " + rule))
+        before = self.snapshot(self.repo)
+        result = subprocess.run(command + ["--accept-migrations"], env=self.env,
+                                capture_output=True, text=True)
+        self.assertEqual(result.returncode, 3)
+        self.assertIn(rule, result.stderr)
+        self.assertEqual(before, self.snapshot(self.repo))
+        entry.write_text(canonical + "\n从 dev 创建任务分支。提测与正式发布分别获准。\n")
+        before = self.snapshot(self.repo)
+        self.run_command(*command)
+        self.assertEqual(before, self.snapshot(self.repo))
 
     def test_nested_candidate_does_not_change_parent_repository(self):
         for configured in (False, True):

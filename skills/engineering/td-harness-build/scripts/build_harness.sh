@@ -75,6 +75,81 @@ if [[ "$legacy" == true && "$accept_legacy" != true ]]; then
   exit 3
 fi
 
+# The standard Workflow is owned by the Skill; project chapters remain intact.
+workflow_bounds() {
+  awk '
+    {
+      line = $0
+      sub(/^[ \t]*/, "", line)
+      if (fence != "") {
+        if ($0 ~ /^## 二、/ || $0 ~ /^## 三、/) uncertain = 1
+        closing = line
+        gsub(fence, "", closing)
+        if (substr(line, 1, width) == marker && closing ~ /^[ \t]*$/) fence = ""
+        next
+      }
+      if (line ~ /^```/ || line ~ /^~~~/) {
+        fence = substr(line, 1, 1)
+        match(line, /^`+|^~+/)
+        width = RLENGTH; marker = substr(line, 1, width)
+        next
+      }
+    }
+    /^## 二、/ {
+      start = NR; starts++
+      if ($0 !~ /^## 二、(Workflow|SOP)([[:space:]（(]|$)/) uncertain = 1
+    }
+    /^## 三、/ { finish = NR; finishes++ }
+    END {
+      if (uncertain || fence != "" || starts != 1 || finishes != 1 || start >= finish) exit 1
+      print start, finish
+    }
+  ' "$1"
+}
+# The installed grill-with-docs delegates to both of these skills.
+missing=()
+for name in grill-with-docs grilling domain-modeling; do
+  found=false
+  for base in "$target" "$HOME"; do
+    for dir in .agents .claude .codex; do
+      path="$base/$dir/skills/$name/SKILL.md"
+      if [[ -f "$path" && -r "$path" && -s "$path" ]]; then found=true; break 2; fi
+    done
+  done
+  if [[ "$found" != true ]]; then missing+=("$name"); fi
+done
+if [[ ${#missing[@]} -gt 0 ]]; then
+  printf '[BLOCK] Missing clarification skills: %s. Install them from mattpocock/skills before retrying.\n' "${missing[*]}" >&2
+  exit 2
+fi
+
+# No keyword list can identify every project approval. Permit additions,
+# but require reconciliation before replacing any existing instruction.
+workflow_text() {
+  awk -v first="$2" -v last="$3" '
+    NR >= first && NR < last && NF && !/^\|[ |:-]+$/ { print }
+  ' "$1"
+}
+check_workflow() (
+  local entry="$target/AGENTS.md" source="$skill/assets/agents.md" bounds start end dir
+  [[ -f "$entry" && ! -L "$entry" ]] || return 0
+  bounds="$(workflow_bounds "$entry")" || return 0  # refresh_entry retains ambiguous files
+  dir="$(mktemp -d)"
+  trap 'rm -rf "$dir"' EXIT
+  read -r start end <<< "$bounds"
+  workflow_text "$entry" "$start" "$end" > "$dir/old"
+  bounds="$(workflow_bounds "$source")"
+  read -r start end <<< "$bounds"
+  workflow_text "$source" "$start" "$end" > "$dir/new"
+  diff -ub "$dir/old" "$dir/new" > "$dir/changes" || [[ $? == 1 ]]
+  if tail -n +3 "$dir/changes" | grep '^-' > /dev/null; then
+    cat "$dir/changes" >&2
+    printf '%s\n' '[MERGE] Workflow would remove or change existing text. Review the diff, move project rules to chapter III and reconcile the isolated candidate. No project files changed.' >&2
+    return 3
+  fi
+)
+check_workflow
+
 copy_missing() {
   local source="$1" relative="$2" destination="$target/$2"
   safe_parent "$relative" || return 2
@@ -158,37 +233,6 @@ if [[ -e "$legacy_feature" || -L "$legacy_feature" ]]; then
   printf '%s\n' '[KEEP] 旧 acceptance.feature 模板原件保留；同步新 Workflow 后，新产品任务复制时跳过。'
 fi
 
-# The standard Workflow is owned by the Skill; project chapters remain intact.
-workflow_bounds() {
-  awk '
-    {
-      line = $0
-      sub(/^[ \t]*/, "", line)
-      if (fence != "") {
-        if ($0 ~ /^## 二、/ || $0 ~ /^## 三、/) uncertain = 1
-        closing = line
-        gsub(fence, "", closing)
-        if (substr(line, 1, width) == marker && closing ~ /^[ \t]*$/) fence = ""
-        next
-      }
-      if (line ~ /^```/ || line ~ /^~~~/) {
-        fence = substr(line, 1, 1)
-        match(line, /^`+|^~+/)
-        width = RLENGTH; marker = substr(line, 1, width)
-        next
-      }
-    }
-    /^## 二、/ {
-      start = NR; starts++
-      if ($0 !~ /^## 二、(Workflow|SOP)([[:space:]（(]|$)/) uncertain = 1
-    }
-    /^## 三、/ { finish = NR; finishes++ }
-    END {
-      if (uncertain || fence != "" || starts != 1 || finishes != 1 || start >= finish) exit 1
-      print start, finish
-    }
-  ' "$1"
-}
 refresh_entry() (
   local entry="$target/AGENTS.md" source="$skill/assets/agents.md"
   local old_bounds source_bounds old_start old_end source_start source_end scratch

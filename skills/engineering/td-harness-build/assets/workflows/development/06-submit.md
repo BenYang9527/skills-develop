@@ -128,17 +128,15 @@ git branch -d <临时分支>
 
 ## 3. Commit Message（提交说明）
 
+标题写清改动。格式见项目规范及生效的 `commit-msg`（默认 `scripts/commit_msg_check.sh`）。无约定时参考下例。
+
 ```text
 <type>(<scope>): <subject>
 
 <body>
 ```
 
-按项目提交规范填写；需要关联事项时，在末尾添加 `Closes #123` 或 `Refs #123`，不要将占位内容和填写提示写入实际提交。
-
-允许类型：
-
-`feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert|other`
+按需在末尾加 `Closes #123` 或 `Refs #123`，提交前移除占位符和提示。
 
 ---
 
