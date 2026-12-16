@@ -5,6 +5,8 @@
 >
 > **方法**：行为改动按 **02-plan.md §6.2** 逐用例执行测试驱动开发（Test-Driven Development，TDD）的红绿循环；测试边界见 **.harness/docs/testing/tdd.md**，检查方法与授权边界见 **.harness/docs/verification.md**。
 
+> 按[代码优雅度评分](/.harness/docs/code-review.md#代码优雅度评分)自检。
+
 **先按改动性质读取：**
 
 - **行为改动**：读取 §3.1 与项目 TDD 规范，在已授权范围内按 Plan 实现和验证。
