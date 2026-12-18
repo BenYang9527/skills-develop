@@ -58,6 +58,79 @@ class BuildHarnessTests(unittest.TestCase):
             for path in root.rglob("*")
         }
 
+    def optional_source(self):
+        source = Path.home() / "trusted package"
+        for file in ("SKILL.md", "scripts/run.py", "scripts/versions.json",
+                     "scripts/tools_local.py", "references/tools.md"):
+            path = source / file
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text("---\nname: td-mutation-testing\n---\n" if file == "SKILL.md" else "fixture\n")
+        return source
+
+    def test_optional_skill_is_not_installed_by_default(self):
+        self.optional_source()
+        self.build()
+        self.assertFalse((self.project / ".agents/skills/td-mutation-testing").exists())
+        for path in (self.project / ".harness").rglob("*.md"):
+            self.assertNotIn("td-mutation-testing", path.read_text())
+
+    def test_opt_in_is_project_local_repeatable_and_preserves_customization(self):
+        source = self.optional_source()
+        option = f"--mutation-skill={source}"
+        self.build(option)
+        dest = self.project / ".agents/skills/td-mutation-testing"
+        self.assertEqual(self.snapshot(source), self.snapshot(dest))
+        for name in ("testing/tdd.md", "code-review.md"):
+            doc = self.project / ".harness/docs" / name
+            self.assertEqual(doc.read_text().count("td-mutation-testing"), 1)
+        (dest / "custom.md").write_text("local")
+        before = self.snapshot()
+        self.build(option)
+        self.build()
+        self.assertEqual(self.snapshot(), before)
+        self.assertFalse((Path.home() / ".cache/td-mutation-testing").exists())
+
+    def test_optional_failure_does_not_interrupt_base_setup(self):
+        other = self.project / "control"
+        other.mkdir()
+        self.build(project=other)
+        candidate = self.project / "candidate"
+        candidate.mkdir()
+        result = subprocess.run(
+            ["bash", str(SKILL / "scripts/build_harness.sh"), str(candidate),
+             "--has-api=false", "--has-db=false", "--mutation-skill=missing"],
+            capture_output=True, text=True,
+        )
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("[OPTIONAL]", result.stderr)
+        self.assertEqual(self.snapshot(other), self.snapshot(candidate))
+
+    def test_optional_integration_failure_leaves_no_dangling_pointers(self):
+        self.build()
+        source = self.optional_source()
+        doc = self.project / ".harness/docs/code-review.md"
+        for case in ("missing", "incomplete", "link", "custom"):
+            with self.subTest(case=case):
+                if case == "incomplete":
+                    (source / "scripts/run.py").unlink()
+                if case == "link":
+                    (source / "scripts/run.py").write_text("fixture")
+                    (self.project / ".agents").symlink_to(Path.home() / ".agents")
+                if case == "custom":
+                    (self.project / ".agents").unlink()
+                    doc.write_text("# Project-specific review\n")
+                before = self.snapshot()
+                src = source / "missing" if case == "missing" else source
+                result = subprocess.run(
+                    ["bash", str(SKILL / "scripts/build_harness.sh"), str(self.project),
+                     "--has-api=false", "--has-db=false", f"--mutation-skill={src}"],
+                    capture_output=True, text=True,
+                )
+                self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+                self.assertIn("[OPTIONAL]", result.stderr)
+                self.assertEqual(self.snapshot(), before)
+                self.assertFalse((Path.home() / ".agents/skills/td-mutation-testing").exists())
+
     def test_workflow_links_resolve_in_generated_project(self):
         self.build()
         workflow = chapters(self.entry.read_bytes())[1].decode()
