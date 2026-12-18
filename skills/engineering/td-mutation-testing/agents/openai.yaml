@@ -1,0 +1,3 @@
+interface:
+  display_name: "td-mutation-testing"
+  short_description: "对指定行为执行局部变异测试，验证测试能否发现回归和断言弱化"

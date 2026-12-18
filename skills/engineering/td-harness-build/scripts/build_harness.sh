@@ -5,12 +5,15 @@ set -euo pipefail
 api=true
 data=true
 accept_legacy=false
+mutation_skill=""
 target=""
 for option in "$@"; do
   case "$option" in
     --has-api=*) api="${option#*=}" ;;
     --has-db=*) data="${option#*=}" ;;
     --accept-migrations) accept_legacy=true ;;
+    --mutation-skill=*) mutation_skill="${option#*=}"
+      [[ -n "$mutation_skill" ]] || { echo '[ERROR] Missing mutation skill directory.' >&2; exit 2; } ;;
     --*) printf '[ERROR] Unknown option: %s\n' "$option" >&2; exit 2 ;;
     *)
       if [[ -n "$target" ]]; then printf '%s\n' '[ERROR] Supply one project directory.' >&2; exit 2; fi
@@ -274,6 +277,9 @@ else
 fi
 if [[ -f "$skill/scripts/setup_hooks.sh" ]]; then
   bash "$skill/scripts/setup_hooks.sh" "$target"
+fi
+if [[ -n "$mutation_skill" ]]; then
+  python3 "$skill/scripts/setup_mutation.py" "$target" "$mutation_skill"
 fi
 printf '%s\n' '[PREPARED] Assets prepared; project integration has not yet been verified.'
 printf '%s\n' '[NEXT] Merge project facts, configure native agents and checks, verify their effects, then report COMPLETE or INCOMPLETE with remaining gaps.'

@@ -17,7 +17,7 @@ class HookTests(unittest.TestCase):
         self.root = Path(self.directory.name)
         self.env = {key: value for key, value in os.environ.items()
                     if not key.startswith("GIT_") and key not in
-                    {"SKIP_PRE_COMMIT", "SKIP_PRE_PUSH", "AI_TEST_GUARD", "SKIP_TEST_GUARD"}}
+                    {"SKIP_PRE_COMMIT", "SKIP_PRE_PUSH"}}
         self.env.update(GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_GLOBAL=os.devnull)
         self.run_command("git", "init", "-q", check=True)
 
