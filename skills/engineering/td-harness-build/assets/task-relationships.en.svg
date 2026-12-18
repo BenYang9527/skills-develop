@@ -25,19 +25,19 @@
 <text x="745" y="107" class="small" text-anchor="middle">Required result merged</text>
 <text x="745" y="130" class="small" text-anchor="middle">into integration branch</text>
 <rect x="45" y="525" width="225" height="90" rx="9" class="node"/>
-<text x="157.5" y="577.0" class="" text-anchor="middle">Clarify → Plan</text>
+<text x="157.5" y="577.0" style="font-size:18px" text-anchor="middle">① Clarify → ② Plan</text>
 <rect x="345" y="465" width="205" height="85" rx="9" class="node"/>
-<text x="447.5" y="498.5" class="" text-anchor="middle">Implement</text>
+<text x="447.5" y="498.5" class="" text-anchor="middle">③ Implement</text>
 <text x="447.5" y="530.5" class="" text-anchor="middle">Block 1</text>
 <rect x="345" y="600" width="205" height="85" rx="9" class="node"/>
-<text x="447.5" y="633.5" class="" text-anchor="middle">Implement</text>
+<text x="447.5" y="633.5" class="" text-anchor="middle">③ Implement</text>
 <text x="447.5" y="665.5" class="" text-anchor="middle">Block 2</text>
 <rect x="630" y="525" width="220" height="90" rx="9" class="node"/>
-<text x="740.0" y="561.0" class="" text-anchor="middle">Integrate into</text>
+<text x="740.0" y="561.0" style="font-size:18px" text-anchor="middle">Integrate into</text>
 <text x="740.0" y="593.0" class="" text-anchor="middle">task branch</text>
 <rect x="925" y="515" width="225" height="110" rx="9" class="node"/>
-<text x="1037.5" y="561.0" class="" text-anchor="middle">Docs → Review</text>
-<text x="1037.5" y="593.0" class="" text-anchor="middle">→ Submit</text>
+<text x="1037.5" y="561.0" style="font-size:18px" text-anchor="middle">④ Docs → ⑤ Review</text>
+<text x="1037.5" y="593.0" class="" text-anchor="middle">→ ⑥ Submit</text>
 <path d="M270 570 C307 570 300 507 345 507" class="line"/>
 <path d="M270 570 C307 570 300 642 345 642" class="line"/>
 <path d="M550 507 C590 507 587 570 630 570" class="line"/>

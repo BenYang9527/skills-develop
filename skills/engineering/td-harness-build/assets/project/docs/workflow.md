@@ -7,9 +7,9 @@ flowchart TB
     START["想法或已有需求"] -->|选入本轮| P1
 
     subgraph PRODUCT[本次产品任务]
-        P1["01 Clarify<br/>理解目标，逐步明确范围"]
-        P2["02 Design<br/>比较方案，提出交付建议"]
-        P3["03 Confirm<br/>用户确认需求与 AC"]
+        P1["① Clarify<br/>澄清目标与范围"]
+        P2["② Design<br/>比较方案，提出交付建议"]
+        P3["③ Confirm<br/>用户确认需求与 AC"]
         P1 --> P2 --> P3
     end
 
@@ -21,21 +21,21 @@ flowchart TB
     READY -->|已授权且依赖就绪| D1
 
     subgraph DEVELOPMENT[开发阶段 · 每个 Task]
-        D1["01 Clarify<br/>各 Owner 核验自己的 Task"]
-        D2["02 Plan<br/>细化当前任务方案与检查"]
-        D3["03 Implement<br/>实现与自检"]
-        D5["04 Docs<br/>更新文档"]
-        D6["05 Review<br/>独立验收，核对授权"]
-        D7["06 Submit<br/>执行获准提交操作"]
+        D1["① Clarify<br/>核验需求、拆分与 AC"]
+        D2["② Plan<br/>细化当前任务方案与检查"]
+        D3["③ Implement<br/>实现与自测，按授权在本地提交"]
+        D4["④ Docs<br/>更新文档"]
+        D5["⑤ Review<br/>独立验收，核对授权"]
+        D6["⑥ Submit<br/>提交准备，核对范围与授权"]
         D1 -->|核验通过| D2
         D2 -->|范围内且计划就绪| D3
-        D3 --> D5 --> D6
-        D6 -->|条件满足| D7
+        D3 --> D4 --> D5
+        D5 -->|条件满足| D6
     end
 
     D1 -->|有硬阻塞| FIX["受影响的 Task 等待<br/>需用户决定时由主 Agent 汇总提问"]
     FIX -->|条件恢复或决定已确认| D1
-    D7 --> DONE["报告实际交付结果"]
+    D6 -->|按授权交付| DONE["核实并报告交付结果"]
 
     classDef confirm fill:#fff4df,stroke:#b7791f,color:#332400;
     classDef stop fill:#fff0f0,stroke:#c05656,color:#512020;
@@ -45,4 +45,4 @@ flowchart TB
     class PRODUCT_DONE,DONE result;
 ```
 
-实线表示阶段推进，虚线表示暂缓内容的去向。资料存放见 AGENTS.md §2.2.2，失败处理见 §2.3.4。
+圈号表示阶段顺序。开发 Clarify 和 Plan 共用 `01-plan.md`，分别从 §1 和 §2 开始。实线表示阶段推进，虚线表示暂缓内容的去向。资料存放见 AGENTS.md §2.2.2，失败处理见 §2.3.4。

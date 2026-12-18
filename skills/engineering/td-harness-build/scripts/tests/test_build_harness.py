@@ -7,6 +7,7 @@ import shutil
 import subprocess
 import tempfile
 import unittest
+import xml.etree.ElementTree as ET
 from unittest.mock import patch
 
 
@@ -91,7 +92,7 @@ class BuildHarnessTests(unittest.TestCase):
         history = folder / "change-history.md"
         self.assertFalse(history.exists())
         for path in (self.entry, folder / "index.md", folder / "api-standards.md",
-                     self.project / ".harness/templates/development/04-docs.md"):
+                     self.project / ".harness/templates/development/03-docs.md"):
             self.assertNotIn("change-history.md", path.read_text())
 
         history.write_text("Local project decisions\n")
@@ -147,25 +148,86 @@ class BuildHarnessTests(unittest.TestCase):
         self.assertIn("未验收", guidance)
         self.assertNotIn("交付结束后原型保留在原目录", guidance)
 
-    def test_development_has_one_acceptance_record_and_contiguous_numbers(self):
+    def test_new_task_copies_current_templates_and_preserves_existing_work(self):
+        self.build()
+        templates = self.project / ".harness/templates/development"
+        (templates / ".local-note").write_text("Project guidance")
+        match = re.search(r"```bash\n(template_dir='\.harness/templates/development'\n.*?)\n```",
+                          self.entry.read_text(), re.S)
+        self.assertIsNotNone(match)
+        for shell in (name for name in ("bash", "zsh") if shutil.which(name)):
+            with self.subTest(shell=shell):
+                task = f".harness/plans/new-{shell}/development/task"
+                copy = match.group(1).replace(".harness/plans/YYYY-MM-DD_<title>/development/<task>", task)
+                subprocess.run([shell, "-e", "-c", copy], cwd=self.project, check=True)
+                folder = self.project / task
+                self.assertEqual(self.snapshot(folder), self.snapshot(templates))
+                self.assertTrue((folder / "01-plan.md").is_file())
+                self.assertEqual((folder / ".local-note").read_text(), "Project guidance")
+                overview = folder / "00-overview.md"
+                self.assertIn("01-plan.md#1-clarify", overview.read_text())
+                overview.write_text("Work in progress")
+                subprocess.run([shell, "-e", "-c", copy], cwd=self.project, check=True)
+                self.assertEqual(overview.read_text(), "Work in progress")
+
+    def test_development_overview_routes_six_stages_to_current_records(self):
         self.build()
         folder = self.project / ".harness/templates/development"
-        self.assertEqual({p.name for p in folder.iterdir()}, {
-            "00-overview.md", "01-clarify.md", "02-plan.md", "03-implement.md",
-            "04-docs.md", "05-review.md", "06-submit.md",
-        })
-        review = (folder / "05-review.md").read_text()
-        for topic in ("02-plan.md §6.1", ".harness/docs/verification.md §1–2",
+        targets = {
+            "Clarify": "01-plan.md#1-clarify",
+            "Plan": "01-plan.md#2-方案概述",
+            "Implement": "02-implement.md",
+            "Docs": "03-docs.md",
+            "Review": "04-review.md",
+            "Submit": "05-submit.md",
+        }
+        self.assertEqual({p.name for p in folder.iterdir()},
+                         {"00-overview.md"} | {t.split("#")[0] for t in targets.values()})
+        overview = (folder / "00-overview.md").read_text()
+        links = re.findall(r"^\| (\w+) +\|[^|\n]+\| *\[[^\]]+\]\(([^)]+)\)", overview, re.M)
+        self.assertEqual(links, list(targets.items()))
+        plan = (folder / "01-plan.md").read_text()
+        self.assertIn("## 1. Clarify\n", plan)
+        self.assertIn("## 2. 方案概述\n", plan)
+        self.assertIn("### 7.1 AC 与 AT 对应", plan)
+        review = (folder / "04-review.md").read_text()
+        for topic in ("01-plan.md §7.1", ".harness/docs/verification.md §1–2",
                       "verification.md §3.2", "实际验证", "审阅发现", "授权核对"):
             self.assertIn(topic, review)
-        plan = (folder / "02-plan.md").read_text()
-        self.assertIn("### 6.1 AC 与 AT 对应", plan)
         verification = (self.project / ".harness/docs/verification.md").read_text()
-        for topic in ("环境准备", "UT 覆盖率", "证据记录"):
+        for topic in ("01-plan.md §7.4", "环境准备", "UT 覆盖率", "证据记录"):
             self.assertIn(topic, verification)
-        overview = (folder / "00-overview.md").read_text()
         self.assertNotIn("04-verify.md", overview)
         self.assertNotIn("Verify", overview)
+
+    def test_generated_harness_preserves_workflow_terminology(self):
+        self.build()
+        self.assertIn("### 2.6 用户确认", self.entry.read_text().splitlines())
+        harness = self.project / ".harness"
+        review = (harness / "templates/development/04-review.md").read_text()
+        with self.subTest(heading="Findings"):
+            self.assertIn("## 2. Findings（审阅发现）", review.splitlines())
+        cases = {
+            "templates/development/02-implement.md": ("Refactor（重构）",),
+            "templates/development/05-submit.md": ("§2.6「用户确认」",),
+            "docs/code-review.md": ("§2「Findings（审阅发现）」",),
+            "docs/verification.md": ("不进入 Submit", "§2.6「用户确认」"),
+        }
+        for path, terms in cases.items():
+            content = (harness / path).read_text()
+            for term in terms:
+                with self.subTest(path=path, term=term):
+                    self.assertIn(term, content)
+
+    def test_readme_diagrams_distinguish_workflow_steps_from_file_numbers(self):
+        stages = ["① Clarify", "② Plan", "③ Implement", "④ Docs", "⑤ Review", "⑥ Submit"]
+        for lang in ("", ".en"):
+            for name in ("workflow-overview", "workflow-feedback"):
+                path = SKILL / "assets" / f"{name}{lang}.svg"
+                with self.subTest(diagram=path.name):
+                    labels = [node.text for node in ET.parse(path).iter("{http://www.w3.org/2000/svg}text")]
+                    start = labels.index("③ Confirm") + 1 if name == "workflow-overview" else 0
+                    self.assertEqual([label for label in labels[start:] if label in stages], stages)
 
     def test_global_product_documents_keep_existing_content(self):
         originals = {
@@ -423,13 +485,13 @@ class BuildHarnessTests(unittest.TestCase):
         task = self.project / ".harness/plans/current/development/task/02-plan.md"
         task.parent.mkdir(parents=True)
         task.write_text("Existing plan: leave unchanged.\n")
-        copied_template = self.project / ".harness/templates/development/02-plan.md"
+        copied_template = self.project / ".harness/templates/development/01-plan.md"
         copied_template.write_text("Obsolete template\n")
         self.build()
         self.assertEqual(self.entry.read_bytes(), TEMPLATE)
         self.assertEqual(task.read_text(), "Existing plan: leave unchanged.\n")
         self.assertEqual(copied_template.read_bytes(),
-                         (SKILL / "assets/workflows/development/02-plan.md").read_bytes())
+                         (SKILL / "assets/workflows/development/01-plan.md").read_bytes())
 
     def test_unrecognized_or_ambiguous_chapters_require_merge(self):
         for old in (b"# My project\nKeep all rules.\n",

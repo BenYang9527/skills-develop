@@ -1,4 +1,4 @@
-# 测试驱动开发（Test-Driven Development）
+# Test-Driven Development（测试驱动开发）
 
 > 来源与改编说明见 [tdd-NOTICE](tdd-NOTICE)，原始授权见 [tdd-LICENSE](tdd-LICENSE)。
 

@@ -1,4 +1,4 @@
-# 03. 验收条件（Acceptance Criteria，AC）
+# 03. AC（Acceptance Criteria，验收条件）
 
 > **记录表**　用实际记录替换示例行。无适用项时删表并说明原因。必填表保留，必要项未执行时写明缺口。
 

@@ -56,7 +56,7 @@
 
 具体操作引用 **devops/** 下对应文档，不重复部署命令。
 
-## 8. 横切关注点（Cross-cutting Concerns）
+## 8. Cross-cutting Concerns（横切关注点）
 
 | 关注点 | 方案 | 实现／配置位置 |
 |---|---|---|
