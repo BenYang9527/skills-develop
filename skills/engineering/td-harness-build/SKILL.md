@@ -32,6 +32,8 @@ description: 为 AI Coding 项目初始化、迁移或升级协作规则、项�
 
 ## 工作流
 
+**改动规则前**　新增、修改或取消 Harness 规则时，先按 [设计原则](references/design-principles.md) 核对改动依据，必要时调用 `td-agent-eval`。普通初始化和按既定规则同步项目无需另做实验。
+
 1. 核对目标项目的 AGENTS.md、Git 状态和当前分支。多项目仓库先确定目标目录。
 2. 按 [upgrade-project.md](references/upgrade-project.md) 判断文件归属和修改边界。需要确认的迁移整批列出；获准后连续执行，出现新的越界操作才停止。
 3. 初始化或升级前，按[可选变异测试](references/setup-checks.md#可选变异测试)核对是否接入。按 [独立初始化派发](references/init-agents.md) 先派只读 Agent，核对 API 和持久化能力。探测失败时先解决缺口，不把未知写成默认值。

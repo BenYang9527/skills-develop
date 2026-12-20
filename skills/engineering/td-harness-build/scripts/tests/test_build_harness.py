@@ -73,6 +73,7 @@ class BuildHarnessTests(unittest.TestCase):
         self.assertFalse((self.project / ".agents/skills/td-mutation-testing").exists())
         for path in (self.project / ".harness").rglob("*.md"):
             self.assertNotIn("td-mutation-testing", path.read_text())
+            self.assertNotIn("变异测试（可选）", path.read_text())
 
     def test_opt_in_is_project_local_repeatable_and_preserves_customization(self):
         source = self.optional_source()
@@ -83,12 +84,28 @@ class BuildHarnessTests(unittest.TestCase):
         for name in ("testing/tdd.md", "code-review.md"):
             doc = self.project / ".harness/docs" / name
             self.assertEqual(doc.read_text().count("td-mutation-testing"), 1)
+        verification = self.project / ".harness/docs/verification.md"
+        checks = verification.read_text().split("### 1.1")[0]
+        self.assertEqual(checks.count("变异测试（可选）"), 1)
+        self.assertIn("每个 Task 默认最多自主调用一次。未完成时记录缺口，不阻塞交付，追加验证建议随交付汇报。", checks)
         (dest / "custom.md").write_text("local")
         before = self.snapshot()
         self.build(option)
         self.build()
         self.assertEqual(self.snapshot(), before)
         self.assertFalse((Path.home() / ".cache/td-mutation-testing").exists())
+
+    def test_optional_upgrade_preserves_custom_verification_policy(self):
+        self.build()
+        doc = self.project / ".harness/docs/verification.md"
+        doc.write_text(doc.read_text().replace("| **AT（", "| 变异测试 | 仅手动执行 |\n| **AT（", 1))
+        before = self.snapshot()
+        result = subprocess.run(
+            ["python3", str(SKILL / "scripts/setup_mutation.py"), str(self.project),
+             str(self.optional_source())], capture_output=True, text=True,
+        )
+        self.assertIn("[MERGE]", result.stderr)
+        self.assertEqual(self.snapshot(), before)
 
     def test_optional_failure_does_not_interrupt_base_setup(self):
         other = self.project / "control"
@@ -130,6 +147,26 @@ class BuildHarnessTests(unittest.TestCase):
                 self.assertIn("[OPTIONAL]", result.stderr)
                 self.assertEqual(self.snapshot(), before)
                 self.assertFalse((Path.home() / ".agents/skills/td-mutation-testing").exists())
+
+    def test_testing_rules_are_available_without_a_separate_unit_test_doc(self):
+        self.build()
+        docs = self.project / ".harness/docs"
+        self.assertFalse((docs / "testing/unit-tests.md").exists())
+        for path in [self.entry, *docs.rglob("*.md")]:
+            self.assertNotIn("unit-tests.md", path.read_text(), path)
+        tdd = (docs / "testing/tdd.md").read_text()
+        for rule in ("保护已有测试", "测试独立性", "就近放置"):
+            self.assertIn(rule, tdd)
+        self.assertIn("显式授权", (docs / "testing/integration-test.md").read_text())
+
+    def test_existing_unit_test_rules_are_flagged_and_preserved_for_migration(self):
+        folder = self.project / ".harness/docs/testing"
+        folder.mkdir(parents=True)
+        old = folder / "unit-tests.md"
+        old.write_text("custom test rule")
+        self.assertIn("[MERGE] Preserve testing/unit-tests.md", self.build())
+        self.assertEqual(old.read_text(), "custom test rule")
+        self.assertTrue((folder / "tdd.md").is_file())
 
     def test_workflow_links_resolve_in_generated_project(self):
         self.build()

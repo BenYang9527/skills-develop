@@ -59,6 +59,9 @@ flat_legacy_names() {
 }
 
 legacy=false
+if [[ -e "$target/.harness/docs/testing/unit-tests.md" || -L "$target/.harness/docs/testing/unit-tests.md" ]]; then
+  echo '[MERGE] Preserve testing/unit-tests.md until its rules and links are migrated to TDD, Verification and Integration Test.'
+fi
 for path in harness .harness/agents.md .harness/context .harness/tasks .harness/docs/sqls .harness/docs/apis .harness/docs/runtime .harness/docs/devops/development.md .harness/docs/devops/env.md .harness/docs/devops/deployment.md .harness/docs/devops/test-env-deploy.md .harness/docs/unittest .harness/docs/integration_test .harness/docs/relationship.md .harness/plans/_template .harness/plans/_dev-template .harness/plans/_product-template .harness/templates/product/01-requirements.md .harness/templates/product/02-acceptance-criteria.md .harness/docs/product-state ARCHITECTURE.md; do
   if [[ -e "$target/$path" || -L "$target/$path" ]]; then
     legacy=true; printf '[MERGE] Existing layout retained: %s\n' "$path"
@@ -172,7 +175,6 @@ legacy_context() {
     contracts/*) path="apis/${path#contracts/}" ;;
     data/*) path="sqls/${path#data/}" ;;
     devops/*) path="runtime/${path#devops/}" ;;
-    testing/unit-tests.md) path="unittest/unit_test.md" ;;
     testing/integration-test.md) path="integration_test/integration_test.md" ;;
     testing/*) path="unittest/${path#testing/}" ;;
     dependencies.md) path="relationship.md" ;;
@@ -194,7 +196,6 @@ while IFS= read -r -d '' source; do
   case "$relative" in
     agent-roles.md) [[ ! -e "$target/.harness/agents.md" && ! -L "$target/.harness/agents.md" ]] || old_found=true ;;
     docs/architecture.md) [[ ! -e "$target/ARCHITECTURE.md" && ! -L "$target/ARCHITECTURE.md" ]] || old_found=true ;;
-    docs/testing/unit-tests.md) [[ ! -e "$target/.harness/docs/unittest/unittest.md" && ! -L "$target/.harness/docs/unittest/unittest.md" ]] || old_found=true ;;
     docs/devops/local-dev.md)
       for name in development.md env.md; do
         [[ ! -e "$target/.harness/docs/devops/$name" && ! -L "$target/.harness/docs/devops/$name" ]] || old_found=true

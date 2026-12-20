@@ -28,7 +28,7 @@
 
 语言参考留在 Skill 内，不整包复制到项目。技术栈未定时先建通用骨架；开发前整体技术方案确认后，在写生产代码前补齐入口。
 
-实际命令只维护一处：UT、覆盖率和 CRAP 在 `testing/unit-tests.md`，格式/静态/复杂度/重复/依赖在 `coding-style.md`。注明工作目录、完整命令、范围参数和配置位置。已锁定的版本引用清单、锁文件或检查脚本。AGENTS 索引入口，Plan 选择范围和有效标准，Review 记录实际结果。
+实际命令只维护一处：UT、覆盖率和 CRAP 引用项目脚本，特殊检查入口见 `verification.md`，格式/静态/复杂度/重复/依赖在 `coding-style.md`。注明工作目录、完整命令、范围参数和配置位置。已锁定的版本引用清单、锁文件或检查脚本。AGENTS 索引入口，Plan 选择范围和有效标准，Review 记录实际结果。
 
 **分开验证阻断与审阅**　按[验证规则 §2](../assets/project/docs/verification.md#2-通过标准)接入。阈值处不告警，刚超过时须报告位置与实测值并继续执行。用一例同时包含超标和普通错误的代码，验证错误仍阻断。缺工具、空扫描、解析失败或覆盖数据无效须报错。不要用 `|| true` 忽略退出码。
 
@@ -48,7 +48,7 @@
 
 - **同意**　给 **build_harness.sh** 传入 `--mutation-skill="<可信的 td-mutation-testing 目录>"`。优先使用已有项目副本或同仓库的兄弟目录。缺少本地来源时，在授权范围内从 **BenYang9527/skills-develop** 获取 **skills/engineering/td-mutation-testing**。来源不可用时说明缺口，不写调用指引。
 - **拒绝或未确认**　省略该参数，正常生成，不新增或删除已有接入。
-- **验收**　将候选中的 **.agents/skills/td-mutation-testing/**、TDD 和 Code Review 指引一起核对并应用。保留已有定制，确认新会话能发现 Skill。此步骤不安装变异引擎，不接入 Hook 或 CI。
+- **验收**　一起核对并应用候选中的 **.agents/skills/td-mutation-testing/**、TDD 与 Code Review 指引及 **verification.md §1** 的可选检查规则。保留已有定制，确认新会话能发现 Skill。此步骤不安装变异引擎，不接入 Hook 或 CI。
 
 ## 2. 历史基线与门禁
 
