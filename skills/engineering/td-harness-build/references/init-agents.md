@@ -10,7 +10,7 @@
 4. **汇总**：主 Agent 完成以下核对，再继续 Hook 和原生开发角色接入。
 
    - **产品资料**：按 [clarify.md §2.1](../assets/project/docs/clarify.md#21-各文件存什么) 填写或更新 PRD 与 Backlog。只记录已有依据和确认决定，未知项保留待确认。
-   - **质量门槛**：核对项目已有门槛，在 **.harness/docs/verification.md §2** 引用生效的覆盖率配置，保留其他适用门槛和获准差异。专题 Agent 返回依据和冲突，不越界修改配置。
+   - **质量门槛**：将测试专题返回的 Type Test 入口写入 **verification.md §1**，核对项目已有门槛，在 **.harness/docs/verification.md §2** 引用生效的覆盖率配置，保留其他适用门槛和获准差异。专题 Agent 返回依据和冲突，不越界修改配置。
    - **整体一致性**：核对事实、项目内容保留、跨文档引用、命令归属和索引，处理冲突，汇总结果与缺口。
 
 
@@ -42,7 +42,7 @@
 | [init-agent-contracts.md](init-agent-contracts.md) | **contracts/** | **HAS_API=true**；字段定义引用实际契约 |
 | [init-agent-data.md](init-agent-data.md) | **data/database.md** | **HAS_DB=true**；结构定义引用权威来源 |
 | [init-agent-coding-style.md](init-agent-coding-style.md) | **coding-style.md** | 已知语言、项目配置和工具证据；不修改工具配置 |
-| [init-agent-testing.md](init-agent-testing.md) | **testing/unit-tests.md** | 有代码及测试工具证据；工具缺失如实记录 |
+| [init-agent-testing.md](init-agent-testing.md) | **testing/tdd.md**，向主 Agent 返回 Verification 核对项 | 有代码及测试工具证据；工具缺失如实记录 |
 | [init-agent-logging.md](init-agent-logging.md) | **logging.md** | 有日志机制或已有项目说明 |
 | [init-agent-devops.md](init-agent-devops.md) | **devops/** | 读取已核验的测试、日志入口；未建立发布方式只说明现状 |
 | [init-agent-integration-test.md](init-agent-integration-test.md) | **testing/integration-test.md** | 依赖、运行与测试入口已核对；无 IT 时只登记未接入 |

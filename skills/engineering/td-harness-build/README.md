@@ -36,9 +36,11 @@ Tell the AI what you need. It will follow the project's **Workflow**.
 
 ## 3. Workflow
 
+Before creating product documents, the agent recommends an option when confirming scope or asking for development authorization. **Quick changes** fit in one session and keep the plan and verification results in the conversation. The **full workflow** keeps task files for handoffs and later reference. Both require testing, updates to affected project documentation and independent review.
+
 1. **Product clarification.** Agree on the problem, explore designs, then confirm requirements and acceptance criteria (AC).
 2. **Development authorization.** Confirm the overall design, which tasks may start and how far the agent may proceed. Development can start in a new session.
-3. **Task execution.** Clarify and Plan share `01-plan.md`. The Owner checks the requirements and AC in §1, then plans from §2 onward. The Owner asks you about unresolved decisions and implements once the plan is ready within scope. By default, development authorization covers incremental local commits on the task branch after checks pass.
+3. **Task execution.** In the full workflow, Clarify and Plan share `01-plan.md`. The Owner checks the requirements and AC in §1, then plans from §2 onward. The Owner asks you about unresolved decisions and implements once the plan is ready within scope. By default, development authorization covers incremental local commits on the task branch after checks pass.
 4. **Delivery.** After independent review, the Owner checks scope and approvals in Submit, performs only authorized actions and verifies the result. Pushing, opening a PR, merging and releasing each require authorization.
 
 [![Product and development workflow](assets/workflow-overview.en.svg)](assets/workflow-overview.en.svg)

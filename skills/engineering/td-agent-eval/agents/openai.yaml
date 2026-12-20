@@ -1,0 +1,4 @@
+interface:
+  display_name: "td-agent-eval"
+  short_description: "用真实任务做对照、消融或盲评，判断 Agent 工作方式的效果与成本"
+  default_prompt: "用 $td-agent-eval 评估这项改动的收益和风险，先给我实验方案。"

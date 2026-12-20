@@ -4,7 +4,7 @@
 
 ## 1. 调查与填写
 
-检查实际测试、命令和依赖环境，按 [integration-test.md](../assets/project/docs/testing/integration-test.md) 登记现有有效入口；无入口按模板记录状态，不自动生成完整测试体系。
+检查实际测试、命令和依赖环境，按 [integration-test.md](../assets/project/docs/testing/integration-test.md) 登记实际入口，逐项核对真实依赖的授权、环境开关组合与单项命令。无入口时只记录状态。
 
 ## 2. 保留与报告
 

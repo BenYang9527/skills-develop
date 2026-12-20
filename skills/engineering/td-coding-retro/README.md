@@ -49,6 +49,6 @@ You can also specify session IDs. The retrospective counts each incident once an
 Implement items 1, 3 and 5. Leave the others unchanged.
 ```
 
-Improvements are classified as general or project-specific. After you select items, the agent identifies where to make the changes, then implements and verifies them.
+After you select a general or project-specific improvement, the agent identifies the affected files and acceptance criteria. It checks deterministic fixes directly and can use `td-agent-eval` when a comparison would change the decision. The retrospective handles implementation, rollback and report updates.
 
 After an agent in a separate context verifies the selected changes, results are added to the original HTML report. Retained changes stay in the working tree for your Git Diff review; commit and push require your explicit authorization.
