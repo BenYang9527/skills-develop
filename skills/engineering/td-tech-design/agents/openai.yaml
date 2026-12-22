@@ -1,0 +1,4 @@
+interface:
+  display_name: "技术方案设计"
+  short_description: "编码前一起推演架构和关键业务取舍，形成可验证的技术设计"
+  default_prompt: "用 $td-tech-design 和我一起设计这个需求，先讲清现有机制和最简方案，有关键取舍再问我。"
