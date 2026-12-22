@@ -1,0 +1,9 @@
+sequenceDiagram
+autonumber
+participant A as 借书台
+participant L as 借阅服务
+participant D as 借阅库
+A->>L: 登记借阅（3 月 1 日）
+L->>D: 写入借出日及到期日 3 月 31 日
+D-->>L: 返回借阅号 42
+L-->>A: 借书成功

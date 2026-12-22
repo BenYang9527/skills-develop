@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>技术方案设计 · 通用模板</title>
+<style>
+:root{color-scheme:light;--ink:#182f3b;--muted:#506572;--line:#d7e2e5;--accent:#006550;--wash:#e4f5ed}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:white;font:16px/1.7 system-ui,-apple-system,"PingFang SC",sans-serif}
+main{max-width:1160px;margin:auto;padding:42px 52px 70px}
+h1,h3,h4,p,figure,dl,dd,pre{margin:0}
+header{margin-bottom:26px}
+.meta,footer{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px 16px;color:var(--muted);font-size:14px}
+.meta{padding-bottom:13px;border-bottom:1px solid var(--line)}
+.meta b{color:#274b5f;letter-spacing:.03em}
+h1{font-size:clamp(26px,3vw,33px);line-height:1.35;letter-spacing:-.03em;margin:26px 0 16px;text-wrap:balance}
+.brief{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:7px 19px;align-items:baseline;line-height:1.72}
+.brief dt{color:var(--muted);font-size:14px;font-weight:600;letter-spacing:.06em}
+.brief dd{color:#344c59;text-wrap:pretty;max-width:52em}
+.brief strong{font-weight:650;color:#163849}
+[hidden]{display:none!important}
+button,a{color:var(--accent);font:inherit;font-weight:600;cursor:pointer;min-height:32px;display:inline-flex;align-items:center;gap:7px}
+button{padding:0;background:none;border:0;text-align:left}
+button:hover{text-decoration:underline}
+:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+details{border-top:1px solid var(--line)}
+summary{display:grid;cursor:pointer;list-style:none;gap:8px;align-items:baseline}
+summary::-webkit-details-marker{display:none}
+summary:hover{background:#f3f8f7}
+.part>summary{grid-template-columns:170px minmax(0,1fr) 20px;padding:17px 0;line-height:1.65}
+.part>summary>b{font-size:17px;letter-spacing:.02em;color:#163546}
+.part>summary>span{color:#435962}
+.part>summary:after,.apis button:after{content:"";display:block;width:14px;height:14px;flex:none;align-self:center;justify-self:center;background:linear-gradient(#29695e,#29695e) center/12px 1.6px no-repeat,linear-gradient(#29695e,#29695e) center/1.6px 12px no-repeat}
+.part[open]>summary:after,.apis button[aria-expanded=true]:after{background-size:12px 1.6px,0 0}
+.part[open]>summary>b,.branch[open]>summary{color:var(--accent)}
+.body{padding:2px 10px 24px 12px;font-size:15px}
+.body p{line-height:1.85;margin:3px 0 14px}
+.body p:last-child{margin-bottom:0}
+.branch{border-color:#e8edef}
+.branch>summary,.unit{display:grid;grid-template-columns:40px minmax(0,1fr) 16px;align-items:baseline;gap:6px;color:#223c46;font-size:16px;font-weight:620;line-height:1.6;padding:13px 0}
+.unit{padding:6px 0 10px;margin-top:7px}
+.num{font:600 14px ui-monospace,Menlo,monospace;color:#356e65}
+small{color:var(--muted);font-size:14px;font-weight:400}
+summary small,.unit small{margin-left:12px}
+.branch>summary:after,.evidence>summary:after{content:"";width:7px;height:7px;border-right:1.6px solid #426e68;border-bottom:1.6px solid #426e68;transform:rotate(45deg);align-self:center;margin:0 4px 4px}
+.branch[open]>summary:after,.evidence[open]>summary:after{transform:rotate(225deg);margin:4px 4px 0}
+.inner{padding-bottom:16px}
+code,pre{font:14px/1.65 ui-monospace,Menlo,monospace}
+code{color:#204960;font-weight:600;overflow-wrap:anywhere}
+.strip,.lane{display:flex;align-items:center;gap:14px;padding:12px 6px}
+.strip{margin:3px 0 16px;padding:16px 18px;background:#f5f8fa;border-radius:8px;text-align:center}
+.strip>div,.lane>div{flex:1;min-width:0;overflow-wrap:anywhere}
+.strip small,.lane small{display:block;margin-bottom:4px;font-size:13px}
+.strip>div:last-child code,.lane>div:last-child code{color:var(--accent)}
+.lane+.lane{border-top:1px solid var(--line)}
+.arrow{color:#456e73;font-size:19px;font-style:normal}
+.compare,.examples{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin:4px 0 16px}
+.compare>div,.examples>div{min-width:0}
+.compare svg{min-width:346px}.compare>div{overflow:auto}
+.compare h4{border-bottom:1px solid currentColor;color:#506572;padding-bottom:6px}
+.compare>div:last-child h4{color:var(--accent)}
+.compare .strip{margin-top:10px}
+.compare>div:last-child .strip,mark{background:var(--wash);color:#005d49}
+.wide,.sequence,.schema-map{overflow:auto;margin:6px 0 16px}
+.sequence svg,.schema-map svg,.compare svg{display:block;margin:auto;width:100%;height:auto}
+.sequence svg{min-width:680px}
+table{width:100%;border-collapse:collapse;font-size:15px;text-align:left}
+th,td{padding:12px;border:1px solid #dce4e8;vertical-align:top;overflow-wrap:anywhere}
+th{background:#f3f6f7;white-space:nowrap}
+.changes td:first-child{width:18%;color:#1d435d;font-weight:600}
+.changes td:nth-child(2){width:13%}
+.apis td{font-size:14px;line-height:1.65}
+.apis button{white-space:nowrap}
+.apis td:first-child{width:22%}
+.apis td:nth-child(2){width:15%}
+.apis td:nth-child(3){width:18%}
+.apis td:nth-child(5){width:22%}
+.apis .expand>td{padding:14px 18px}
+.contract{font-size:15px}
+.contract h4{font-weight:600;margin-bottom:6px}
+pre{padding:14px;border-radius:7px;background:#f2f6f8;overflow:auto}
+.actions{display:flex;justify-content:flex-end;border-top:1px solid var(--line);padding-top:12px;font-size:14px}
+footer{margin:12px 0 2px}
+.evidence{border:0;color:var(--muted);font-size:13px}
+.evidence summary{display:inline-flex;min-height:32px;align-items:center}
+@media(max-width:850px){
+main{padding:24px 18px 36px}
+h1{margin-top:20px}
+.part>summary{grid-template-columns:1fr 20px;gap:3px;padding:13px 0}
+.part>summary>span{grid-row:2;grid-column:1/-1;font-size:15px}
+.part>summary:after{grid-area:1/2}
+.body{padding-inline:0}
+.compare,.examples{grid-template-columns:1fr;gap:10px}
+summary small,.unit small{display:block;margin:2px 0 0}
+.apis{min-width:780px}
+.apis .contract{width:calc(100vw - 88px);max-width:100%;position:sticky;left:8px}
+td,th{padding:9px 7px}
+}
+@media(max-width:690px){
+header{margin-bottom:21px}h1{margin-bottom:13px}
+.brief{font-size:15px;column-gap:13px;row-gap:8px}.brief dt{font-size:13px}.brief dd{text-wrap:balance}
+.strip,.lane{flex-direction:column;align-items:stretch;text-align:center;gap:4px}
+.arrow{align-self:center;transform:rotate(90deg);pointer-events:none}
+.changes{table-layout:fixed;font-size:14px}
+.changes th:first-child{width:26%}.changes th:nth-child(2){width:22%;white-space:normal}
+}
+@media print{
+main{padding:0}.compare svg{min-width:0}.actions,summary:after,.apis button:after{display:none!important}
+.wide,.sequence,.schema-map,pre{overflow:visible}pre{white-space:pre-wrap;overflow-wrap:anywhere}
+table,.sequence svg,.schema-map svg{min-width:0!important}
+figure,summary{break-inside:avoid}summary{break-after:avoid}
+}
+
+.brief dd{max-width:100%}
+.apis td,.changes td{line-height:1.75}
+.apis .expand>td{padding:16px}
+.apis .expand .contract p{margin:12px 0 2px}
+.apis .expand .contract h4{font-size:15px}
+.apis tr:not(.expand)>td:nth-child(2){min-width:112px}
+.apis button{font-size:14px}
+.body p strong{color:#184565}
+.examples h4{font-size:14px}
+.examples pre,.schema{font-size:14px}
+.schema{background:#f5f8fa}
+.selection{color:#005e4c;font-weight:650}
+.choices{display:grid;grid-template-columns:1fr 46px 1fr;align-items:center;gap:8px;margin:4px 0 16px}
+.choices>.arrow{text-align:center}
+.option{padding:15px 18px;background:#f3f6f8;border-radius:8px}
+.option:last-child{background:#e7f5ef}
+.option div{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.option div+div{margin-top:7px}
+.option strong{color:#99510f}.option:last-child strong{color:#00614e}
+.line{display:flex;align-items:center;gap:13px;flex-wrap:wrap;margin:4px 0 14px}
+.line .arrow{font-size:16px}
+.unit small,.branch small{letter-spacing:0}
+.unit>span:nth-child(2){min-width:0}
+figure.sequence{padding:6px 0 0}
+figure.sequence svg{min-width:var(--minseq)}
+figure.schema-map{padding-bottom:4px}
+.body .compact{margin-top:12px}
+.gloss{display:grid;grid-template-columns:max-content 1fr;gap:6px 16px;line-height:1.8;margin:10px 0 12px}
+.gloss dt{font-weight:650;color:#25465a}
+.compare>div svg{margin-top:8px}
+.body .explain{font-size:14px;color:#465d68}
+.body .strip>div:last-child strong{color:#006650}
+table .wrap{overflow-wrap:anywhere}
+@media(max-width:690px){
+.choices{grid-template-columns:1fr;gap:4px}.choices>.arrow{justify-self:center}.option{padding:11px 13px}
+.line{flex-direction:column;gap:5px}.line .arrow{line-height:1.1}
+.gloss{grid-template-columns:1fr;gap:4px}.gloss dd{margin-bottom:6px}
+.option code{font-size:13px}.changes th:nth-child(2){width:18%}
+}
+</style>
+<noscript><style>
+.actions,.apis button:after{display:none}
+.apis .expand[hidden]{display:table-row!important}
+.apis button{pointer-events:none;color:inherit}
+</style></noscript>
+</head>
+<body>
+<main>
+<!-- 替换页眉和各节内容，保留外层结构、编号、样式与交互。交付时移除范例导航。 -->
+<header>
+  <div class="meta"><b>项目名称　/　业务范围</b><span>技术设计　/　讨论稿</span></div>
+  <h1>这次改动要解决什么问题？</h1>
+  <dl class="brief">
+    <dt>背景</dt><dd>从一次具体操作讲起。谁遇到了什么问题？</dd>
+    <dt>方案</dt><dd><strong>一句话说明关键变化。</strong>写出影响选择的条件或代价。</dd>
+  </dl>
+</header>
+<details class="part">
+  <summary><b>一、架构设计</b><span>谁负责这件事，改动前后谁依赖谁？</span></summary>
+  <div class="body">
+    <h3 class="unit"><span class="num">1.1</span><span>职责与依赖的变化<small>同一层级对照</small></span></h3>
+    <figure class="compare">
+      <div><h4>变更前</h4><!-- 插入变更前的 SVG --><p>原来由谁读写，哪里受限？</p></div>
+      <div><h4>变更后</h4><!-- 插入同尺度的 SVG --><p>谁接手职责，哪些依赖随之改变？</p></div>
+    </figure>
+  </div>
+</details>
+<details class="part">
+  <summary><b>二、数据流转</b><span>关键数据从哪里来，如何变化，最终由谁读取？</span></summary>
+  <div class="body">
+    <h3 class="unit"><span class="num">2.1</span><span>一个值从写入到展示</span></h3>
+    <div class="strip">
+      <div><small>来源</small>输入值</div><i class="arrow" aria-hidden="true">→</i>
+      <div><small>存储</small>转换后的值</div><i class="arrow" aria-hidden="true">→</i>
+      <div><small>读取</small>用户看到的结果</div>
+    </div>
+  </div>
+</details>
+<details class="part">
+  <summary><b>三、库表变更</b><span>哪些表和约束变化，历史记录如何处理？</span></summary>
+  <div class="body">
+    <h3 class="unit"><span class="num">3.1</span><span>表与字段关系</span></h3>
+    <figure class="schema-map"><!-- 插入聚合 ER 图，各字段旁注明类型，关系线上标基数。 --></figure>
+    <div class="wide"><table class="changes">
+      <thead><tr><th>表</th><th>变更类型</th><th>变更内容</th></tr></thead>
+      <tbody><tr><td>表名</td><td>修改</td><td>字段用途、约束、默认值和旧数据处理。</td></tr></tbody>
+    </table></div>
+  </div>
+</details>
+<details class="part">
+  <summary><b>四、API 设计</b><span>哪些调用方需要调整，旧版本还能否使用？</span></summary>
+  <div class="body">
+    <div class="wide"><table class="apis">
+      <thead><tr><th>接口</th><th>变更类型</th><th>请求变更</th><th>响应变更</th><th>备注</th></tr></thead>
+      <tbody>
+        <!-- 每个接口复制相邻的两行。 -->
+        <tr><td><button type="button">接口名称</button></td><td>响应字段新增</td><td>-</td><td>字段名和编号</td><td>调用方如何兼容</td></tr>
+        <tr class="expand" hidden><td colspan="5"><div class="contract">
+          <div class="examples">
+            <div><h4>请求</h4><pre data-json>{}</pre></div>
+            <div><h4>响应</h4><pre data-json>{}</pre></div>
+          </div>
+          <h4>完整定义</h4><pre class="schema">在完整定义中<mark>标明改动</mark>，就地说明旧值与新值。</pre>
+        </div></td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</details>
+<details class="part">
+  <summary><b>五、核心流程</b><span>什么时候生效，失败后用户看到什么？</span></summary>
+  <div class="body">
+    <details class="branch">
+      <summary><span class="num">5.1</span><span>业务动作<small>入口名称</small></span></summary>
+      <div class="inner">
+        <p>一句话说明该入口的结果和关键条件。</p>
+        <figure class="sequence" style="--minseq:680px"><!-- 每个入口单独放一张从 1 编号的内联 SVG。 --></figure>
+      </div>
+    </details>
+  </div>
+</details>
+<div class="actions"><button id="all" type="button">展开五节</button></div>
+<!-- 交付时替换为项目来源与版本，按需在 details.evidence 中放依据。 -->
+<footer>
+  <span>完整范例</span>
+  <a href="examples/01-loan.html">借阅到期日</a>
+  <a href="examples/02-payment.html">支付超时重试</a>
+  <a href="examples/03-stock.html">订单与库存拆分</a>
+</footer>
+</main>
+<script>
+const parts = [...document.querySelectorAll('main > .part')];
+const numerals = '一二三四五六七八九十';
+const all = document.querySelector('#all');
+function sync() {
+  const verb = parts.every(el => el.open) ? '收起' : '展开';
+  all.textContent = verb + (numerals[parts.length-1] || parts.length) + '节';
+}
+parts.forEach((part,i) => {
+  const heading = part.querySelector(':scope > summary > b');
+  const label = heading.textContent.trim().replace(/^[一二三四五六七八九十]+、/, '');
+  heading.textContent = (numerals[i] || i+1) + '、' + label;
+  part.querySelectorAll('.unit,.branch > summary').forEach((title,j) => {
+    let n = title.querySelector(':scope > .num');
+    if (!n) {
+      n = document.createElement('span');
+      n.className = 'num';
+      title.prepend(n);
+    }
+    n.textContent = (i+1) + '.' + (j+1);
+  });
+  part.addEventListener('toggle',sync);
+});
+all.hidden = parts.length < 2;
+all.addEventListener('click',() => {
+  const open = !parts.every(el => el.open);
+  parts.forEach(part => { part.open = open; });
+  sync();
+});
+sync();
+document.querySelectorAll('.apis button').forEach((btn,i) => {
+  const panel = btn.closest('tr').nextElementSibling;
+  if (!panel || !panel.classList.contains('expand')) throw Error('接口缺少契约行 ' + btn.textContent);
+  panel.id ||= 'contract-' + (i+1);
+  btn.setAttribute('aria-controls',panel.id);
+  btn.setAttribute('aria-expanded',String(!panel.hidden));
+  btn.addEventListener('click',() => {
+    panel.hidden = !panel.hidden;
+    btn.setAttribute('aria-expanded',String(!panel.hidden));
+  });
+});
+function scrollAccess() {
+  document.querySelectorAll('.wide,.sequence,.schema-map,.compare>div,pre').forEach(el => {
+    if (el.scrollWidth > el.clientWidth + 2) el.tabIndex = 0;
+    else el.removeAttribute('tabindex');
+  });
+}
+document.addEventListener('toggle',scrollAccess,true);
+document.addEventListener('click',scrollAccess);
+window.addEventListener('resize',scrollAccess);
+scrollAccess();
+</script>
+</body>
+</html>

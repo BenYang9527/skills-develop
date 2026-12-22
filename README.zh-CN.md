@@ -65,6 +65,7 @@ npx skills@latest use YangZhaoWeblog/skills-develop@td-harness-build
 | Skill | 作用 |
 | --- | --- |
 | [td-harness-build](skills/engineering/td-harness-build/README.zh-CN.md) | 为项目搭建或升级 AI harness：AGENTS.md、`.harness` 模板、模板优先融合、内置 TDD 方法和 Git hooks。 |
+| [td-tech-design](skills/engineering/td-tech-design/SKILL.md) | 编码前共同推演架构、数据流转、库表、API 与核心流程，提供一套离线 HTML 模板和三篇范例。 |
 | [td-coding-retro](skills/engineering/td-coding-retro/README.zh-CN.md) | 默认复盘单个 AI Coding 会话；明确要求跨会话时，查找有证据的共因并提出改进建议。 |
 | [td-agent-eval](skills/engineering/td-agent-eval/SKILL.md) | 按需评估 Prompt、Skill 或 Harness 的实际效果，用对照实验、消融和盲评判断取舍。 |
 | [td-coding-efficiency](skills/engineering/td-coding-efficiency/SKILL.md) | 评估单次 AI Coding 任务的时间、Token、成本及实现并行，生成可展开的离线 HTML 报告。 |

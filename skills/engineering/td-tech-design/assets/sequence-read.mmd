@@ -1,0 +1,9 @@
+sequenceDiagram
+autonumber
+participant A as 读者端
+participant L as 借阅服务
+participant D as 借阅库
+A->>L: GET /loans/42
+L->>D: 按借阅号查询
+D-->>L: due_on = 2026-04-14
+L-->>A: 200，dueOn = 2026-04-14

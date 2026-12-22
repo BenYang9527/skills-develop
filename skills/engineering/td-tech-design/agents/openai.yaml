@@ -1,0 +1,4 @@
+interface:
+  display_name: "技术方案设计"
+  short_description: "编码前一起推演架构和关键业务取舍，讨论完成后按模板生成 HTML 技术方案"
+  default_prompt: "用 $td-tech-design 引导我讨论本次技术方案，关键取舍由我决定，讨论完成后按模板生成 HTML。"
